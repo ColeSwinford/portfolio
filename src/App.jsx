@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './App.css';
-import { personalInfo, skillCategories, experience, projects, featuredProject } from './data';
+import { personalInfo, experience, projects, featuredProject } from './data';
 
 // --- Lightweight Native SVG Icons ---
 // Github
@@ -22,11 +22,15 @@ const LinkedinIcon = ({ size = 28 }) => (
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeJob, setActiveJob] = useState(experience[0]);
+  const [emailCopied, setEmailCopied] = useState(false);
 
   const copyEmail = () => {
-    navigator.clipboard.writeText(personalInfo.email);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(personalInfo.email).catch(() => {});
+    }
+    setEmailCopied(true);
+    setTimeout(() => setEmailCopied(false), 2500);
     window.location.href = `mailto:${personalInfo.email}`;
-    alert("Email copied to clipboard!");
   };
 
   const getTechTags = (techString) => {
@@ -56,45 +60,33 @@ function App() {
         </button>
 
         <ul className={`nav-menu ${isMenuOpen ? 'open' : ''}`}>
-          <li><a href="#about" onClick={() => setIsMenuOpen(false)}>01. ABOUT</a></li>
-          <li><a href="#experience" onClick={() => setIsMenuOpen(false)}>02. EXPERIENCE</a></li>
-          <li><a href="#projects" onClick={() => setIsMenuOpen(false)}>03. PROJECTS</a></li>
+          <li><a href="#experience" onClick={() => setIsMenuOpen(false)}>01. EXPERIENCE</a></li>
+          <li><a href="#projects" onClick={() => setIsMenuOpen(false)}>02. PROJECTS</a></li>
+          <li><a href="#about" onClick={() => setIsMenuOpen(false)}>03. ABOUT</a></li>
           <li><a href="#contact" onClick={() => setIsMenuOpen(false)}>04. CONTACT</a></li>
         </ul>
       </nav>
 
       {/* --- Hero Section --- */}
       <section className="hero-section">
-        <span className="hero-hi">SOFTWARE ENGINEER</span>
+        <span className="hero-hi">{personalInfo.role.toUpperCase()}</span>
         <h1 className="hero-name">{personalInfo.name}</h1>
         <h2 className="hero-tagline">{personalInfo.tagline}</h2>
         <div className="hero-line"></div>
-        <a href="#projects" className="welcome-btn">VIEW PROJECTS</a>
-      </section>
-
-      {/* --- About Section --- */}
-      <section id="about">
-        <div className="about-content">
-          <span className="section-number">01.</span>
-          <h2 className="section-heading">About Me</h2>
-          <p className="about-lead">{personalInfo.bioTitle}</p>
-          <p className="about-text">{personalInfo.bioP1}</p>
-          <p className="about-text">{personalInfo.bioP2}</p>
-
-          <div className="skills-section">
-            <h3 className="about-skills-title">Technical Competencies</h3>
-            <div className="skills-categories-list">
-              {skillCategories.map((group, idx) => (
-                <div className="skill-category-row" key={idx}>
-                  <h4 className="skill-category-title">{group.category}</h4>
-                  <div className="skills-grid">
-                    {group.skills.map(skill => (
-                      <span className="skill-tag" key={skill}>{skill}</span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="hero-actions">
+          <a href="#experience" className="welcome-btn">VIEW EXPERIENCE</a>
+          <div className="hero-links" aria-label="Primary links">
+            <a href={personalInfo.socials.github} target="_blank" rel="noreferrer" className="hero-link">
+              GitHub
+            </a>
+            <span className="hero-link-sep" aria-hidden="true">·</span>
+            <a href={personalInfo.socials.linkedin} target="_blank" rel="noreferrer" className="hero-link">
+              LinkedIn
+            </a>
+            <span className="hero-link-sep" aria-hidden="true">·</span>
+            <button type="button" onClick={copyEmail} className="hero-link">
+              {emailCopied ? 'Email Copied' : 'Email'}
+            </button>
           </div>
         </div>
       </section>
@@ -102,7 +94,7 @@ function App() {
       {/* --- Experience Section --- */}
       <section id="experience">
         <div className="about-content">
-          <span className="section-number">02.</span>
+          <span className="section-number">01.</span>
           <h2 className="section-heading">Experience</h2>
         </div>
         <div className="exp-container">
@@ -126,7 +118,7 @@ function App() {
             <span className="exp-dates">{activeJob.dates}</span>
             <ul className="exp-bullets">
               {activeJob.bullets.map((bullet, i) => (
-                <li key={i}><span className="accent">—</span> {bullet}</li>
+                <li key={i}><span className="accent">—</span><span>{bullet}</span></li>
               ))}
             </ul>
           </div>
@@ -136,9 +128,9 @@ function App() {
       {/* --- Projects Section --- */}
       <section id="projects">
         <div className="projects-header">
-          <span className="section-number">03.</span>
-          <h2 className="section-heading">Projects</h2>
-          <p className="section-subtitle">Open-source software and personal tooling</p>
+          <span className="section-number">02.</span>
+          <h2 className="section-heading">Selected Projects</h2>
+          <p className="section-subtitle">Open-source tools and side projects</p>
         </div>
 
         <a href={featuredProject.link} target="_blank" rel="noreferrer" className="featured-project" style={{ textDecoration: 'none' }}>
@@ -180,6 +172,15 @@ function App() {
         </div>
       </section>
 
+      {/* --- About Section --- */}
+      <section id="about">
+        <div className="about-content">
+          <span className="section-number">03.</span>
+          <h2 className="section-heading">About Me</h2>
+          <p className="about-text about-summary">{personalInfo.bio}</p>
+        </div>
+      </section>
+
       {/* --- Contact Section --- */}
       <section id="contact">
         <div className="contact-content">
@@ -191,6 +192,7 @@ function App() {
             <button onClick={copyEmail} className="email-btn">
               {personalInfo.email}
             </button>
+            {emailCopied && <span className="email-copied-note">Copied to clipboard</span>}
           </div>
 
           <div className="contact-platforms">
